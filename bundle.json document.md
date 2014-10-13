@@ -220,22 +220,22 @@ If resource matches the rules, Sanji Message would be routed to this bundle.
 If **methods** is empty, defaults to `["post", "get", "put", "delete"]`
 
 ### downloadFile [GET]
-bundle 若需提供下載檔案功能可透過 `downloadFile` 來設定檔案名稱、路徑。
+Bundle wants to provide file downloading function could setup(path, filename) this property.
 
-**注意：若設定此功能，則使用者請求將不會轉換成 Sanji Message 轉送至 controller，而是直接由 Backend 將檔案回傳給使用者。**
+**Notice**: If this property is stetted. Instead of translating Http Request to Sanji Message on this [GET] resource, it would return file directly.
 
-#### 參數
-- path 下載檔案的目錄
+**Parameters of downloadFile**
+- **path** Directory of download files.
 ```
-"uri": "/network/openvpn/config/download"
+"path": "/network/openvpn/config/download"
 ```
-根目錄為該 bundle.json 存放目錄
+`path` is related to `bundle.json`'s directory and restricts to bundle's own directory only.
 
-- ramdisk 是否放置在記憶體目錄中
+- **ramdisk** File is in Ramdisk or not.
 ```
 "ramdisk": true
 ```
-如果開啟這個選項則根目錄將由 bundle.json 存放位置轉為 ramdisk (/run/shm/)
+If `ramdisk` is set to `true`, root directory of file would be `/run/shm/`
 
 - filename 下載檔案的檔名 *(optional)*
 ```
