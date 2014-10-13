@@ -1,19 +1,18 @@
-# bundle.json configuration (zh-tw)
+# bundle.json configuration
 
-每一個 Sanji Framework 的 bundle 都必須擁有一個 `bundle.json` 的檔案在該 bundle 根目錄下
-系統啟動時，會依照 `bundle.json` 所提供的資訊執行
+Each bundle of Sanji Framework **must have** a `bundle.json` file in root directory of bundle. When system starts, it will bootstrap your bundles depends on `bundle.json`'s settings.
 
 ```
-/home/model/network/openvpn // bundle 根目錄
+/home/model/network/openvpn // root directory of bundle
 |- config/
 |- db/
 |- utils/
 |- .../
 |
-|-bundle.json // 必須將 bundle.json 放在 bundle 之根目錄位置
+|-bundle.json // must have bundle.json here
 ```
 
-一個完整的 `bundle.json` 範例
+Below is a full example about `bundle.json`
 ```
 {
   "name": "openvpn",
@@ -56,97 +55,69 @@
   ]
 }
 ```
-以下將針對每項設定進行說明
 
-
-----------
-
-
-name
-----
+## Properties of bundle.json
+### name
 ```
 "name": "openvpn"
 ```
-bundle 的名子，需要與 \*.pid 檔案名稱一致
+Bundle's name.
 
-例如：`"name": "cellular"`，當啟動完成時必須產生 `cellular.pid` 檔案讓 init 程式知道此 bundle 已經啟動完畢。
-
-
-----------
-
-
-version
--------
+### version
 ```
 "version": "1.0"
 ```
-描述此 bundle 的版本資訊，**如為空**將不啟動此 bundle
+Bundle's version, **If this property is empty**, bundle would not be bootstrapped.
 
-----------
-
-author
-------
+### author
 ```
 "author": "Zack YL Shih"
 ```
-bundle 負責人
+Bundle's main maintainer.
 
-----------
 
-email
------
+### email
 ```
 "email": "ZackYL.Shih@moxa.com"
 ```
-bundle 負責人聯絡方式
+Bundle's main maintainer's email.
 
-----------
-
-description
+### description
 -----------
 ```
 "description": "This is an openvpn model"
 ```
-描述此 bundle 用途
+What is this bundle's purpose.
 
-----------
-
-license
--------
+### license
 ```
 license": "MOXA"
 ```
-bundle 授權方式。如：MIT, GPL, MOXA, etc.
+Bundle's license. Ex:MIT, GPL, MOXA, etc.
 
-----------
-
-main
-----
+### main
 ```
 main": "openvpn.py"
 ```
-bundle 主程式，也就是 init 程序會執行的程式名稱
+Bundle's main file. Sanji will automatically load `class Openvpn` of `openvpn.py` to run this bundle.
 
-----------
 
-argument
---------
+### argument
 ```
 "argument": "-p root -port 80"
 ```
-執行參數
+Execution 
 
 ----------
 
-priority
---------
+### priority
 ```
 "priority": 82
 ```
-執行優先順序(數值越小越早被執行)
-例如：log 要最先啟動所以 `"priority": 0`
+Bundle's bootstrapping sequence, the smaller number will be executed before the larger one.
+For example: log bundle must be bootstrapped at the beginning, sets it's priority to 0.
 
-### 參考清單
+**A priority list (example)**
 
 ```plaintext
 20 Log
@@ -176,39 +147,28 @@ priority
 90 VRRP
 ```
 
-retry
------
+## retry
 ```
 "retry" : 5
 ```
-與 Sanji controller 嘗試註冊次數上限
+Retry times of registering to Controller. Defaults to `infinity`.
 
-----------
 
-retryInterval
--------------
+## retryInterval
 ```
 "retryInterval" : 200
 ```
-與 Sanji controller 嘗試註冊間隔時間，單位 ms
+Retry interval of registering to Controller in milliseconds. Defaults to `200` ms.
 
-----------
 
-concurrent
-----------
-
+## concurrent
 ```
-"concrrent": "True"
+"concurrent": "True"
 ```
+If concurrent sets to True, bundle will be bootstrapped with no wait. Otherwise, it would wait until bundle has been bootstrapped.
 
-執行是否為 concurrent 模式，如果是 concurrent 模式將不會等待 bundle 執行完畢，會直接執行下一個 bundle
-
-----------
-
-resource
---------
-
-撰寫 Resource 設定檔，Backend 即可自動產生相對應路徑 RESTful API 並透過 MQTT 轉送 Sanji Message 至 Controller；Controller 所回應之訊息將利用 Http Response 返還。
+## resource
+In resource section, bundle could setup which resources **would be exposed** to RESTful API. The Sanji WebService will load resources settings and mapping between HTTP and MQTT protocol.
 
 #### 轉送的格式 (Sanji Message)
 
