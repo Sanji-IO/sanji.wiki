@@ -12,50 +12,6 @@ Each bundle of Sanji Framework **must have** a `bundle.json` file in root direct
 |-bundle.json // must have bundle.json here
 ```
 
-Below is a full example about `bundle.json`
-```
-{
-  "name": "openvpn",
-  "version": "1.0",
-  "author": "Zack YL Shih",
-  "email": "ZackYL.Shih@moxa.com",
-  "description": "This is an openvpn model",
-  "license": "MOXA",
-  "main": "openvpn.py",
-  "argument": "",
-  "priority": 82,
-  "retry": 200,
-  "retryInterval": 500,
-  "hook": [],
-  "dependencies": {},
-  "repository": {},
-  "resources": [
-    {
-      "uri": "/network/openvpn/files/",
-      "downloadFile": {
-        "path": "/home/model/network/openvpn/config/files/",
-        "name": "export.tar"
-      }
-    },
-    {
-      "methods": ["put", "get"],
-      "uri": "/network/openvpn",
-      "uploadFile": {
-        "allowedFiles": [
-          "static.key",
-          "clientCa.crt",
-          "clientPublic.crt",
-          "clientPrivate.key",
-          "tlsAuth.key",
-          "client.opvn"
-        ],
-        "path": "/home/model/network/openvpn/config/files/"
-      }
-    }
-  ]
-}
-```
-
 ## Properties of bundle.json
 ### name
 ```
@@ -165,16 +121,14 @@ Retry interval of registering to Controller in milliseconds. Defaults to `200` m
 If concurrent sets to True, bundle will be bootstrapped with no wait. Otherwise, it would wait until bundle has been bootstrapped.
 
 ## resource
-In resource section, bundle could setup which resources **would be exposed** to RESTful API. The Sanji WebService will load resources settings and mapping between HTTP and MQTT protocol.
+In resource section, bundle could setup which resources **would be exposed** to RESTful API. The Sanji WebService will load resources settings and mapping between *HTTP Request* and *Sanji Message* (used in message bus, here we use MQTT).
 
-#### 轉送的格式 (Sanji Message)
+### Sanji Message
 
-- id
-隨機產生，用來對應 message session
-- method
-同 Http Method
-- data
-Request 為 `application/json` 格式的資料
+- **id** Random number.
+- **method** Same as http's method. Only supports get, put, post, delete.
+- **resource** Same as http's uri.
+- **data** JSON Object.
 
 ```
 {
@@ -189,24 +143,23 @@ Request 為 `application/json` 格式的資料
 }
 ```
 
-#### 範例片段 1. 基本設定
-
+#### Example 1. Basic Setting
 ```
 "resources": [
   {
     "methods": "get",
-    "uri": "/system/log"
+    "resource": "/system/log"
   },
   {
     "methods": "get",
-    "uri": "/system/log/:name"
+    "resource": "/system/log/:name"
   },
   {
-    "uri": "/system/config"
+    "resource": "/system/config"
   }
 ]
 ```
-依照上述描述將會產生 **6** 個 URL 規則
+The previous code will generated **6** endpoint for http request:
 
 1. **GET**    //localhost/api/v1/system/log
 2. **GET**    //localhost/api/v1/system/log/:name
@@ -215,31 +168,29 @@ Request 為 `application/json` 格式的資料
 5. **PUT**    //localhost/api/v1/system/config
 6. **DELETE** //localhost/api/v1/system/config
 
-#### 範例片段 2. 基本設定(續)
+#### Example 2. Basic Setting (cont.)
 
 ```
 "resources": [
   {
     "methods": ["post", "get"],
-    "uri": "/system/log"
+    "resource": "/system/log"
   }
 ]
 ```
-依照上述描述將會產生兩個 URL
+The previous code will generated **2** endpoint for http request:
 
 1. **GET** //localhost/api/v1/system/log
 2. **POST** //localhost/api/v1/system/log
 
+Here we are going to explain about `methods`, `resource` and `downloadFile`, `uploadFile`, `deleteFile` with it's details.
 
-底下將說明 `methods`, `uri` 與上傳、下載與刪除檔案功能 `downloadFile`, `uploadFile`, `deleteFile` 參數設定細項
+### resource
+http's uri equals to resource. If bundle needs variable inside resource, just simply put `:variable` in resource and it would take the rest of work for you.
 
-### uri
-
-uri 通常等於 resource，若有變數需求可使用 :variable 來設定，其中 variable 為變數名稱。
-
-#### 範例片段
-設定 GET /system/log/**:name**/config
-輸入 GET /system/log/**cellular**/config
+**Example**
+**Config**: GET /system/log/**:name**/config
+**Input**: GET /system/log/**cellular**/config
 ```
 {
   "id": "....",
@@ -250,25 +201,23 @@ uri 通常等於 resource，若有變數需求可使用 :variable 來設定，�
   }
 }
 ```
-將會符合這條規則，並轉送上面 Sanji Message 到此 bundle
-
-
+If resource matches the rules, Sanji Message would be routed to this bundle.
 
 ### methods
 ```
-# 設定單一 method
+# set single method
 "method": "get"
-# 設定多個 method
+# set multiple methods
 "method": ["get", "put"]
 ```
-設定哪些 [Http Method](http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html) 要被 Routeing，常見的 CRUD 為
+[Http Method](http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html) which would be routed. Sanji only supports CRUD.
 
 1. POST   (Create)
 2. GET    (Read)
 3. PUT    (Update)
 4. DELETE (Delete)
 
-此項目不設定時，將套用預設值 ["post", "get", "put", "delete"] 亦即 CRUD 對應到此 resource
+If **methods** is empty, defaults to `["post", "get", "put", "delete"]`
 
 ### downloadFile [GET]
 bundle 若需提供下載檔案功能可透過 `downloadFile` 來設定檔案名稱、路徑。
@@ -424,5 +373,50 @@ curl "http://192.168.31.105/api/v1/network/openvpn" -X PUT -H "Origin: http://19
   "uploadFile": {
     "path": "/home/user_program/"
   }
+}
+```
+
+
+Below is a full example about `bundle.json`
+```
+{
+  "name": "openvpn",
+  "version": "1.0",
+  "author": "Zack YL Shih",
+  "email": "ZackYL.Shih@moxa.com",
+  "description": "This is an openvpn model",
+  "license": "MOXA",
+  "main": "openvpn.py",
+  "argument": "",
+  "priority": 82,
+  "retry": 200,
+  "retryInterval": 500,
+  "hook": [],
+  "dependencies": {},
+  "repository": {},
+  "resources": [
+    {
+      "uri": "/network/openvpn/files/",
+      "downloadFile": {
+        "path": "/home/model/network/openvpn/config/files/",
+        "name": "export.tar"
+      }
+    },
+    {
+      "methods": ["put", "get"],
+      "uri": "/network/openvpn",
+      "uploadFile": {
+        "allowedFiles": [
+          "static.key",
+          "clientCa.crt",
+          "clientPublic.crt",
+          "clientPrivate.key",
+          "tlsAuth.key",
+          "client.opvn"
+        ],
+        "path": "/home/model/network/openvpn/config/files/"
+      }
+    }
+  ]
 }
 ```
