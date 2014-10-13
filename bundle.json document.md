@@ -83,7 +83,6 @@ Bundle's main maintainer.
 Bundle's main maintainer's email.
 
 ### description
------------
 ```
 "description": "This is an openvpn model"
 ```
@@ -107,8 +106,6 @@ Bundle's main file. Sanji will automatically load `class Openvpn` of `openvpn.py
 "argument": "-p root -port 80"
 ```
 Execution 
-
-----------
 
 ### priority
 ```
