@@ -7,6 +7,6 @@ Welcome to the sanji wiki!
 
 # Bundle
 * [How to write a bundle?](#)
-* [bundle.json](#) configuration document.
+* [bundle.json (zh-tw)](https://github.com/Sanji-IO/sanji/wiki/bundle.json-document-(zh-tw)) configuration document.
 
 
