@@ -277,8 +277,8 @@ Bundle could support upload file function via setup uploadFile property.
 
 > Send Sanji Message while uploading file, just add a field name as `formData` and encode JSON Object in string.
 
-- **allowedFiles** 允許上傳的欄位名稱, 對應 form->file->name 欄位 *(optional)*
-如果設定此一選項，**上傳檔案完畢系統將自動把使用者上傳的檔案名稱改為欄位名稱**並放置到指定上傳位置(範例片段1)；若此參數不存在，則上傳檔案清單將隨著 Sanji Message 一同送往 bundle，並以 `fileName` 命名(範例片段2)。
+- **allowedFiles** *(Optional)* Allow files which could be uploaded. If this property is set, uploaded files will rename to specify field name as filename and move to specify path. (see example 1); Otherwise, uploda file list will embedded with Sanji Message send to bundle, named as `fileName` (see example 2).
+
 ```
 "allowedFiles": [
   "static.key",
@@ -290,14 +290,14 @@ Bundle could support upload file function via setup uploadFile property.
 ]
 ```
 
-- **path** 檔案上傳位置
+- **path** Upload file directory
 ```
-"path": "/home/model/network/openvpn/config/files/"
+"path": "config/files/"
 ```
 
-- **limits** 檔案限制 *(optional)*
+- **limits** *(optional)* file's limitation. (bypass multer's config)
 
-以下截取自 [Multer](https://github.com/expressjs/multer/blob/master/README.md) 說明文件
+Below information is from [Multer](https://github.com/expressjs/multer/blob/master/README.md) document.
 >An object specifying the size limits of the following optional properties. This object is passed to busboy directly, and the details of properties can be found on [busboy's page](https://github.com/mscdex/busboy#busboy-methods)
 
 * `fieldNameSize` - integer - Max field name size (Default: 100 bytes)
@@ -316,9 +316,9 @@ limits: {
   fileSize: 1024
 }
 ```
-上面設定將限制上傳檔案名稱(form's field name)最大長度為 100 bytes(fieldNameSize), 同時間最大上傳兩個檔案(files), 5 個 non-file 的 fields, 檔案大小上限為 1024 bytes (fileSize)
+The settings as shown will restrict filename(form's field name)'s length max to 100 bytes(fieldNameSize), upload two files at same time(files), 5 non-file fields, file size limit to 1024 bytes(fileSize)
 
-#### 範例片段 1
+#### Example 1
 這個範例將允許使用者上傳檔案到目的資料夾，上傳完畢系統將該上傳檔案重新命名為上傳欄位之名稱。`/network/openvpn` 將支援 `put`(檔案上傳以及轉送 Sanji Message，如果 request 中帶有 formData 值), `get`(只轉送 Sanji Message) 兩種方式，並提供上傳檔案功能。
 
 - 設定
@@ -358,7 +358,7 @@ curl "http://192.168.31.105/api/v1/network/openvpn" -X PUT -H "Origin: http://19
 "" --compressed
 ```
 
-#### 範例片段 2
+#### Example 2
 這個範例將允許使用者上傳檔案到目的資料夾，上傳完畢系統將**不對檔案進行任何處理**。`/system/executer/program/:id` 將支援 `put`, `get`, `delete` 3種方式，並提供上傳檔案功能。
 
 - 設定
@@ -396,15 +396,15 @@ Below is a full example about `bundle.json`
   "repository": {},
   "resources": [
     {
-      "uri": "/network/openvpn/files/",
+      "resource": "/network/openvpn/files/",
       "downloadFile": {
         "path": "/home/model/network/openvpn/config/files/",
-        "name": "export.tar"
+        "filename": "export.tar"
       }
     },
     {
       "methods": ["put", "get"],
-      "uri": "/network/openvpn",
+      "resource": "/network/openvpn",
       "uploadFile": {
         "allowedFiles": [
           "static.key",
