@@ -264,8 +264,8 @@ GET `/network/openvpn/config/download` would get file at `BUNDLE_ROOT/config/fil
   }
 }
 ```
-GET `/network/openvpn/config/files/test.ovpn` will get file at `BUNDLE_ROOT/config/files/test.ovpn`
-GET `/network/openvpn/config/files/test2.ovpn` will get file at `BUNDLE_ROOT/config/files/test2.ovpn`
+- GET `/network/openvpn/config/files/test.ovpn` will get file at `BUNDLE_ROOT/config/files/test.ovpn`
+- GET `/network/openvpn/config/files/test2.ovpn` will get file at `BUNDLE_ROOT/config/files/test2.ovpn`
 
 ### deleteFile [DELETE]
 All parameters as same as downloadFile, just http method change to DELETE.
@@ -321,14 +321,14 @@ The settings as shown will restrict filename(form's field name)'s length max to 
 #### Example 1
 這個範例將允許使用者上傳檔案到目的資料夾，上傳完畢系統將該上傳檔案重新命名為上傳欄位之名稱。`/network/openvpn` 將支援 `put`(檔案上傳以及轉送 Sanji Message，如果 request 中帶有 formData 值), `get`(只轉送 Sanji Message) 兩種方式，並提供上傳檔案功能。
 
-- 設定
+- Configuration
 ```
 {
   "methods": [
     "put",
     "get"
   ],
-  "uri": "/network/openvpn",
+  "resource": "/network/openvpn",
   "uploadFile": {
     "allowedFiles": [
       "static.key",
@@ -343,7 +343,7 @@ The settings as shown will restrict filename(form's field name)'s length max to 
 }
 ```
 
-- curl 程式碼
+- curl source code
 ```
 curl "http://192.168.31.105/api/v1/network/openvpn" -X PUT -H "Origin: http://192.168.31.105" -H "Accept-Encoding: gzip,deflate,sdch" -H "Accept-Language: zh-TW,zh;q=0.8,en-US;q=0.6,en;q=0.4" -H "User-Agent: Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/35.0.1916.153 Safari/537.36" -H "Content-Type: multipart/form-data; boundary=----WebKitFormBoundarySlICVfmh1RlpbtiY" -H "Accept: application/json, text/plain, */*" -H "Referer: http://192.168.31.105/settings/openvpn" -H "Cookie: connect.sid=s"%"3AnOWQrB9VHjayb2QtlzP3ZZn4.i"%"2BvGMvPETuSBQ6pPlXfmtqhRqfzCtU3x1AQayzuFyBM" -H "Connection: keep-alive" --data-binary "------WebKitFormBoundarySlICVfmh1RlpbtiY"^
 "Content-Disposition: form-data; name=""formData"""^
@@ -361,7 +361,7 @@ curl "http://192.168.31.105/api/v1/network/openvpn" -X PUT -H "Origin: http://19
 #### Example 2
 這個範例將允許使用者上傳檔案到目的資料夾，上傳完畢系統將**不對檔案進行任何處理**。`/system/executer/program/:id` 將支援 `put`, `get`, `delete` 3種方式，並提供上傳檔案功能。
 
-- 設定
+- Configuration
 ```
 {
   "methods": [
@@ -369,54 +369,9 @@ curl "http://192.168.31.105/api/v1/network/openvpn" -X PUT -H "Origin: http://19
     "put",
     "delete"
   ],
-  "uri": "/system/executer/program/:id",
+  "resource": "/system/executer/program/:id",
   "uploadFile": {
     "path": "/home/user_program/"
   }
-}
-```
-
-
-Below is a full example about `bundle.json`
-```
-{
-  "name": "openvpn",
-  "version": "1.0",
-  "author": "Zack YL Shih",
-  "email": "ZackYL.Shih@moxa.com",
-  "description": "This is an openvpn model",
-  "license": "MOXA",
-  "main": "openvpn.py",
-  "argument": "",
-  "priority": 82,
-  "retry": 200,
-  "retryInterval": 500,
-  "hook": [],
-  "dependencies": {},
-  "repository": {},
-  "resources": [
-    {
-      "resource": "/network/openvpn/files/",
-      "downloadFile": {
-        "path": "/home/model/network/openvpn/config/files/",
-        "filename": "export.tar"
-      }
-    },
-    {
-      "methods": ["put", "get"],
-      "resource": "/network/openvpn",
-      "uploadFile": {
-        "allowedFiles": [
-          "static.key",
-          "clientCa.crt",
-          "clientPublic.crt",
-          "clientPrivate.key",
-          "tlsAuth.key",
-          "client.opvn"
-        ],
-        "path": "/home/model/network/openvpn/config/files/"
-      }
-    }
-  ]
 }
 ```
