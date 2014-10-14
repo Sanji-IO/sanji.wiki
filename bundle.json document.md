@@ -159,7 +159,7 @@ In resource section, bundle could setup which resources **would be exposed** to 
   }
 ]
 ```
-The previous code will generated **6** endpoint for http request:
+The previous code will generated **6** endpoints for http request:
 
 1. **GET**    //localhost/api/v1/system/log
 2. **GET**    //localhost/api/v1/system/log/:name
@@ -237,47 +237,47 @@ Bundle wants to provide file downloading function could setup(path, filename) th
 ```
 If `ramdisk` is set to `true`, root directory of file would be `/run/shm/`
 
-- filename 下載檔案的檔名 *(optional)*
+- filename Download filename *(optional)*
 ```
 "filename": "export.tar"
 ```
-如沒有指定檔名則必須在 uri 中設置變數 `:filename`，系統將搜尋 `/bundle.json 所在位置/**path**/**filename**` 底下之檔案並回傳給使用者。
+Backend will send `/path/filename` to user. If this properties is not set, you must set variable in resource like `/system/export/:filename`.
 
-#### 範例片段 1. 指定檔名
+#### Example 1. Specify a filename
 ```
 {
-  "uri": "/network/openvpn/config/download",
+  "resource": "/network/openvpn/config/download",
   "downloadFile": {
     "path": "config/files/",
     "filename": "export.tar"
   }
 }
 ```
+GET `/network/openvpn/config/download` would get file at `BUNDLE_ROOT/config/files/export.tar`
 
-#### 範例片段 2. 不指定檔名
-不指定檔名則必須帶入變數 `:filename` 在 uri
+#### Example 2. Filename as variable
 ```
 {
-  "uri": "/network/openvpn/config/files/:filename",
+  "resource": "/network/openvpn/config/files/:filename",
   "downloadFile": {
     "path": "config/files/"
   }
 }
 ```
+GET `/network/openvpn/config/files/test.ovpn` will get file at `BUNDLE_ROOT/config/files/test.ovpn`
+GET `/network/openvpn/config/files/test2.ovpn` will get file at `BUNDLE_ROOT/config/files/test2.ovpn`
 
 ### deleteFile [DELETE]
-
-參數與用法同 downloadFile, 差別在於 Http Method 是 DELETE
+All parameters as same as downloadFile, just http method change to DELETE.
 
 ### uploadFile [POST] [PUT]
-bundle 需要上傳檔案功能，可設定 `uploadFile` 設定存放檔案位置，上傳檔案名稱。
+Bundle could support upload file function via setup uploadFile property.
 
-**注意：此功能只對 `post`, `put` 生效，且 HTTP 須以 `content-type: multipart/form-data` 送出請求**
+**Notice**: This function only apply to Http Method POST, PUT and `content-type: multipart/form-data` requests.
 
->如需轉送 Sanji Message 只需將 multipart/form-data 中加入欄位 `formData` 並以 **JSON String** 形式傳入，即可達成上傳檔案+轉送 Sanji Message 功能。
+> Send Sanji Message while uploading file, just add a field name as `formData` and encode JSON Object in string.
 
-#### 參數
-- allowedFiles 允許上傳的欄位名稱, 對應 form->file->name 欄位 *(optional)*
+- **allowedFiles** 允許上傳的欄位名稱, 對應 form->file->name 欄位 *(optional)*
 如果設定此一選項，**上傳檔案完畢系統將自動把使用者上傳的檔案名稱改為欄位名稱**並放置到指定上傳位置(範例片段1)；若此參數不存在，則上傳檔案清單將隨著 Sanji Message 一同送往 bundle，並以 `fileName` 命名(範例片段2)。
 ```
 "allowedFiles": [
@@ -290,12 +290,12 @@ bundle 需要上傳檔案功能，可設定 `uploadFile` 設定存放檔案位�
 ]
 ```
 
-- path 檔案上傳位置
+- **path** 檔案上傳位置
 ```
 "path": "/home/model/network/openvpn/config/files/"
 ```
 
-- limits 檔案限制 *(optional)*
+- **limits** 檔案限制 *(optional)*
 
 以下截取自 [Multer](https://github.com/expressjs/multer/blob/master/README.md) 說明文件
 >An object specifying the size limits of the following optional properties. This object is passed to busboy directly, and the details of properties can be found on [busboy's page](https://github.com/mscdex/busboy#busboy-methods)
