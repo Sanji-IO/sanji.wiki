@@ -1,3 +1,6 @@
+# :construction_worker: This document is under construction! Be careful! :construction_worker:
+
+
 # bundle.json configuration
 
 Each bundle of Sanji Framework **must have** a `bundle.json` file in root directory of bundle. When system starts, it will bootstrap your bundles depends on `bundle.json`'s settings.
