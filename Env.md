@@ -5,7 +5,7 @@
 ## Bundle related
 * BUNDLE_ENV
 * BUNDLE_PATH
-* BUNDLE_DIR
+* BUNDLES_HOME
 
 ## NodeJS related
 * NODE_ENV
