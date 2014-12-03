@@ -8,4 +8,4 @@
 - **BUNDLES_HOME** Where are bundles located. (must be absolute path)
 
 ## NodeJS related
-* NODE_ENV
+- **NODE_ENV** as same as **BUNDLE_ENV**
