@@ -15,3 +15,4 @@
 
 ## NodeJS related
 - **NODE_ENV** alias of **BUNDLE_ENV**
+- **MQTT_BRIDGE_MODE** Control web request enviroment
